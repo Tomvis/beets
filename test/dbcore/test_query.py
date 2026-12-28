@@ -209,6 +209,17 @@ class TestGet:
         assert actual_titles == set(expected_titles)
 
     @pytest.mark.parametrize(
+        "q, expected_titles",
+        [
+            ("rg_track_gain::.", []),
+            ("rg_track_gain::None", []),
+            ("rg_track_gain::^$", ["first", "second", "third"]),
+        ],
+    )
+    def test_regexp_null_is_empty(self, lib, q, expected_titles):
+        assert {i.title for i in lib.items(q)} == set(expected_titles)
+
+    @pytest.mark.parametrize(
         "make_q",
         [
             partial(DateQuery, "added", "2001-01-01"),
@@ -217,6 +228,8 @@ class TestGet:
             partial(NumericQuery, "year", "2002"),
             partial(StringQuery, "year", "2001"),
             partial(RegexpQuery, "album", "^.a"),
+            partial(RegexpQuery, "rg_track_gain", "."),
+            partial(RegexpQuery, "rg_track_gain", "^$"),
             partial(SubstringQuery, "title", "x"),
         ],
     )

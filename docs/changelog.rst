@@ -42,6 +42,9 @@ Bug fixes
 - :doc:`plugins/duplicates`: Raise a ``UserError`` instead of an unhandled
   ``AttributeError`` when a configured ``tiebreak`` field does not exist.
   :bug:`6227`
+- Regular expression queries no longer match the text ``None`` in fields without
+  a value. For example, ``initial_key::.`` now finds only tracks that have a
+  key, and ``initial_key::^$`` finds those that do not.
 
 ..
     For plugin developers

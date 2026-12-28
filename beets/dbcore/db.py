@@ -37,7 +37,7 @@ from unidecode import unidecode
 import beets
 from beets.util.functemplate import get_template
 
-from ..util import cached_classproperty
+from ..util import as_string, cached_classproperty
 from . import types
 from .query import MatchQuery, TrueQuery
 from .sort import NullSort
@@ -1235,9 +1235,7 @@ class Database:
 
     def add_functions(self, conn: sqlite3.Connection) -> None:
         def regexp(value: Any, pattern: str) -> bool:
-            if isinstance(value, bytes):
-                value = value.decode()
-            return re.search(pattern, str(value)) is not None
+            return re.search(pattern, as_string(value)) is not None
 
         def bytelower(bytestring: AnyStr | None) -> AnyStr | None:
             """A custom ``bytelower`` sqlite function so we can compare
