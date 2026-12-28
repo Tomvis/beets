@@ -1013,7 +1013,7 @@ def _bootstrap_config(options: optparse.Values) -> confuse.ConfigError | None:
         #  --config overlay.
         config.read()
         for overlay_path in options.configs:
-            config.set_file(overlay_path)
+            config.read_overlay(overlay_path)
     except confuse.ConfigError as e:
         deferred_error = e
         # Ensure defaults are loaded even when user config is broken,

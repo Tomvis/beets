@@ -98,7 +98,9 @@ include
 ~~~~~~~
 
 A space-separated list of extra configuration files to include. Filenames are
-relative to the directory containing ``config.yaml``.
+relative to the directory containing ``config.yaml``. This also works in a file
+given with the ``-c`` flag (see :ref:`global-flags`). Settings in included files
+override those in the file that includes them.
 
 pluginpath
 ~~~~~~~~~~

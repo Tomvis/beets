@@ -222,6 +222,29 @@ class ConfigTest(IOMixin, TestPluginTestCase):
         )
         assert self.config["anoption"].get() == "overwrite"
 
+    def test_cli_config_file_include(self):
+        (self.user_config_dir / "included.yaml").write_text(
+            "first: included\nsecond: included"
+        )
+        self.cli_config_path.write_text(
+            "include: [included.yaml]\nfirst: cli\nthird: cli"
+        )
+
+        self.run_command("--config", str(self.cli_config_path), "test")
+        assert self.config["first"].get() == "included"
+        assert self.config["second"].get() == "included"
+        assert self.config["third"].get() == "cli"
+
+    def test_cli_config_file_overrides_user_config_include(self):
+        (self.user_config_dir / "included.yaml").write_text(
+            "anoption: included"
+        )
+        self.user_config_path.write_text("include: [included.yaml]")
+        self.cli_config_path.write_text("anoption: cli overwrite")
+
+        self.run_command("--config", str(self.cli_config_path), "test")
+        assert self.config["anoption"].get() == "cli overwrite"
+
     def test_cli_config_paths_resolve_relative_to_user_dir(self):
         self.cli_config_path.write_text("library: beets.db\nstatefile: state")
 

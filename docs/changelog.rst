@@ -42,6 +42,8 @@ Bug fixes
 - :doc:`plugins/duplicates`: Raise a ``UserError`` instead of an unhandled
   ``AttributeError`` when a configured ``tiebreak`` field does not exist.
   :bug:`6227`
+- Respect the ``include`` setting in configuration files given with the ``-c``
+  flag. It was silently ignored.
 
 ..
     For plugin developers

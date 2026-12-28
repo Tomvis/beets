@@ -28,10 +28,25 @@ class IncludeLazyConfig(confuse.LazyConfig):
 
     def read(self, user: bool = True, defaults: bool = True) -> None:
         super().read(user, defaults)
+        self._read_includes()
 
+    def read_overlay(self, filename: str) -> None:
+        """Add a file on top of the current configuration, followed by the files
+        in its own `include` setting.
+        """
+        self.set_file(filename)
+        # Without this check, `include` would resolve to the setting of a file
+        # below, and its includes would end up on top of this one.
+        if "include" in self.sources[0]:
+            self._read_includes()
+
+    def _read_includes(self) -> None:
         try:
-            for view in self["include"].sequence():
-                self.set_file(view.as_filename())
+            # Resolve all names first, since an included file may itself have
+            # an `include` setting, which is not followed.
+            filenames = [v.as_filename() for v in self["include"].sequence()]
+            for filename in filenames:
+                self.set_file(filename)
         except confuse.NotFoundError:
             pass
         except confuse.ConfigReadError as err:
