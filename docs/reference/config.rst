@@ -1113,8 +1113,9 @@ maximum) for everything else:
 If a recommendation is higher than the configured maximum and the indicated
 penalty is applied, the recommendation is downgraded. The setting for each field
 can be one of ``none``, ``low``, ``medium`` or ``strong``. When the maximum
-recommendation is ``strong``, no "downgrading" occurs. The available penalty
-names here are:
+recommendation is ``strong``, no "downgrading" occurs. Verbose mode (``beet
+-v``) logs which penalties caused a downgrade. The available penalty names here
+are:
 
 - data_source
 - artist

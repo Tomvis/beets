@@ -308,6 +308,7 @@ def _recommendation(
         for track_dist in min_dist.tracks.values():
             keys.update(list(track_dist.keys()))
     max_rec_view = config["match"]["max_rec"]
+    caps: dict[str, Recommendation] = {}
     for key in keys:
         if key in list(max_rec_view.keys()):
             max_rec = max_rec_view[key].as_choice(
@@ -318,7 +319,18 @@ def _recommendation(
                     "none": Recommendation.none,
                 }
             )
-            rec = min(rec, max_rec)
+            if max_rec < rec:
+                caps[key] = max_rec
+
+    if caps:
+        capped_rec = min(caps.values())
+        log.debug(
+            "Recommendation lowered from {} to {} by max_rec: {}",
+            rec.name,
+            capped_rec.name,
+            ", ".join(sorted(caps)),
+        )
+        return capped_rec
 
     return rec
 

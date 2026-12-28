@@ -5,6 +5,7 @@ import pytest
 from beets import metadata_plugins
 from beets.autotag import (
     AlbumInfo,
+    Recommendation,
     Source,
     TrackInfo,
     assign_items,
@@ -136,6 +137,84 @@ class TestAssignment:
             "rt-2-2",
         ]
         assert [t.medium for t in extra_tracks] == [1, 1]
+
+
+class TestRecommendation:
+    @pytest.fixture
+    def items(self):
+        return [
+            Item(
+                title=f"Track {i}",
+                track=i,
+                length=100,
+                artist="Artist",
+                albumartist="Artist",
+                album="Album",
+            )
+            for i in (1, 2)
+        ]
+
+    @pytest.fixture
+    def _setup_candidate(self, monkeypatch, track_count):
+        album = AlbumInfo(
+            [
+                TrackInfo(
+                    title=f"Track {i}", index=i, length=100, artist="Artist"
+                )
+                for i in range(1, track_count + 1)
+            ],
+            album="Album",
+            artist="Artist",
+            album_id="1",
+            data_source="Test",
+        )
+        monkeypatch.setattr(
+            metadata_plugins, "albums_for_ids", lambda *_: [album]
+        )
+
+    @pytest.mark.usefixtures("_setup_candidate")
+    @pytest.mark.parametrize(
+        "track_count, max_rec, expected_rec, expected_messages",
+        [
+            (2, {}, Recommendation.strong, []),
+            (3, {"missing_tracks": "strong"}, Recommendation.strong, []),
+            (
+                3,
+                {},
+                Recommendation.medium,
+                [
+                    (
+                        "Recommendation lowered from strong to medium by max_rec:"
+                        " missing_tracks"
+                    )
+                ],
+            ),
+            (
+                1,
+                {"unmatched_tracks": "low"},
+                Recommendation.low,
+                [
+                    (
+                        "Recommendation lowered from strong to low by max_rec:"
+                        " unmatched_tracks"
+                    )
+                ],
+            ),
+        ],
+    )
+    def test_max_rec(
+        self, config, caplog, items, max_rec, expected_rec, expected_messages
+    ):
+        config["match"]["strong_rec_thresh"] = 0.5
+        config["match"]["max_rec"].set(max_rec)
+
+        with caplog.at_level("DEBUG"):
+            proposal = tag_album(Source.from_items(items), search_ids=["1"])
+
+        assert proposal.recommendation == expected_rec
+        assert [
+            m for m in caplog.messages if m.startswith("Recommendation lowered")
+        ] == expected_messages
 
 
 class TestTagMultipleDataSources:

@@ -57,6 +57,8 @@ Other changes
   failure to set permissions only logs a warning. :bug:`6477`
 - :doc:`plugins/scrub`: Clarify that automatic scrubbing occurs during import
   and that the command can be used to clean files already in the library.
+- :ref:`import-cmd`: Verbose mode now logs which penalties made :ref:`max_rec`
+  lower a recommendation, which explains why quiet mode skips a close match.
 
 2.15.0 (December 06, 2026)
 --------------------------
